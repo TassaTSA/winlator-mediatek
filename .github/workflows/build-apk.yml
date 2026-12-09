@@ -19,6 +19,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Use fixed debug keystore
+        run: mkdir -p ~/.android && cp app/debug.keystore ~/.android/debug.keystore
+
       - name: Install Android SDK packages
         run: |
           SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
