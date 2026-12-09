@@ -1,57 +1,62 @@
-<p align="center">
-	<img src="logo.png" width="376" height="128" alt="Winlator Logo" />
-</p>
+# Winlator MediaTek
 
-<p align="center">
-	<a href="https://winlator.org/">
-		<img src="https://img.shields.io/badge/winlator-website-42a5f5?style=flat-square" />
-	</a>
-	<a href="https://github.com/brunodev85/winlator/releases">
-		<img src="https://img.shields.io/github/downloads/brunodev85/winlator/v11.2.0/total.svg?style=flat-square&label=downloads@v11.2" />
-	</a>
-	<a href="https://github.com/brunodev85/winlator/stargazers">
-		<img src="https://img.shields.io/github/stars/brunodev85/winlator?style=flat-square&logo=github&color=ffb300" />
-	</a>
-</p>
+Winlator (fork dari [brunodev85/winlator](https://github.com/brunodev85/winlator) 11.2) yang dioptimasi untuk HP MediaTek/Mali — contohnya POCO X7 Pro. Tujuannya: ringan, adem, dan smooth.
 
-# Winlator
+> Ini fork komunitas, bukan Winlator resmi. Winlator resmi ada di https://github.com/brunodev85/winlator.
 
-Winlator is an Android application that lets you to run Windows (x86_64) applications with Wine and Box86/Box64.
+## Yang diubah dari Winlator resmi
 
-# Installation
+### 1. Perbaikan force close saat copy-paste
 
-1. Download and install the APK (Winlator_11.2.apk) from [GitHub Releases](https://github.com/brunodev85/winlator/releases)
-2. Launch the app and wait for the installation process to finish
+Winlator bisa force close saat kamu menyalin teks/gambar di Android lalu kembali ke Winlator. Saat jendela kembali fokus, Winlator membaca clipboard — kalau isinya data non-teks (misalnya gambar), pembacaan teksnya bernilai kosong dan aplikasi crash.
 
-----
+Perbaikan di `XServerDisplayActivity.onWindowFocusChanged()`: isi clipboard dicek dulu (kalau bukan teks, dilewati saja) dan seluruh proses sinkronisasi clipboard dibungkus try-catch, supaya copy-paste tidak pernah lagi membuat aplikasi force close.
 
-[![Play on Youtube](https://img.youtube.com/vi/ETYDgKz4jBQ/3.jpg)](https://www.youtube.com/watch?v=ETYDgKz4jBQ)
-[![Play on Youtube](https://img.youtube.com/vi/9E4wnKf2OsI/2.jpg)](https://www.youtube.com/watch?v=9E4wnKf2OsI)
-[![Play on Youtube](https://img.youtube.com/vi/czEn4uT3Ja8/2.jpg)](https://www.youtube.com/watch?v=czEn4uT3Ja8)
-[![Play on Youtube](https://img.youtube.com/vi/eD36nxfT_Z0/2.jpg)](https://www.youtube.com/watch?v=eD36nxfT_Z0)
-[![Play on Youtube](https://img.youtube.com/vi/GHBKmzGmhoo/1.jpg)](https://www.youtube.com/watch?v=GHBKmzGmhoo)
+### 2. Default ramah MediaTek (Mali)
 
-----
+Saat membuat Container baru, defaultnya sudah diatur untuk HP MediaTek:
 
-# Useful Tips
+- **Resolusi: 800x600** — lebih ringan dari 1280x720, lebih adem dan lebih mulus.
+- **DX Wrapper: WineD3D** — bukan DXVK (DXVK berat dan kurang cocok untuk GPU Mali).
+- **Graphics driver: Vortek + Gladio** — Turnip hanya untuk Snapdragon/Adreno, jadi tidak dipakai di sini.
+- **Box64 preset: Conservative** — lebih stabil dan adem daripada Performance.
 
-- If you are experiencing instability issues, try changing the Box64 preset in Container Settings -> Advanced Tab.
-- For applications that use .NET Framework, try installing `Wine Mono` found in Start Menu -> System Tools -> Installers.
-- If some older games don't open, try adding the environment variable `MESA_EXTENSION_MAX_YEAR=2003` in Container Settings -> Environment Variables.
-- Try running the games using the shortcut on the Winlator home screen, there you can define individual settings for each game.
-- To display low resolution games correctly, try to enabling the `Force Fullscreen` option in the shortcut settings.
-- To improve stability in games that uses Unity Engine, try changing the Box64 preset to `Stability` or in the shortcut settings add the exec argument `-force-gfx-direct`.
-- If you are experiencing audio crackling, try increasing the average latency in ALSA/PulseAudio configuration. Old games like Unreal Gold resolve audio issues by increasing this value to 90ms.
+Semua default ini masih bisa diubah di pengaturan Container kalau kamu mau.
 
-# Credits and Third-party apps
+## Cara install APK
 
-- GLIBC Patches by [Termux Pacman](https://github.com/termux-pacman/glibc-packages)
-- Wine ([winehq.org](https://www.winehq.org/))
-- Box86/Box64 by [ptitseb](https://github.com/ptitSeb)
-- Mesa (Turnip/Zink/VirGL) ([mesa3d.org](https://www.mesa3d.org))
-- DXVK ([github.com/doitsujin/dxvk](https://github.com/doitsujin/dxvk))
-- VKD3D ([gitlab.winehq.org/wine/vkd3d](https://gitlab.winehq.org/wine/vkd3d))
-- CNC DDraw ([github.com/FunkyFr3sh/cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw))
+1. Download APK dari tab [Actions](../../actions) (artifact `winlator-mediatek-apk`).
+2. Di HP, izinkan "Install dari sumber tidak dikenal" untuk browser/file manager kamu.
+3. Install APK-nya, lalu buka Winlator dan tunggu proses instalasi pertama selesai.
+4. Buat Container baru (defaultnya sudah 800x600 + WineD3D + Vortek/Gladio), lalu jalankan.
 
-Special thanks to all the developers involved in these projects.<br>
-Thank you to all the people who believe in this project.
+Catatan: kalau Winlator resmi sudah terpasang, hapus dulu — APK ini memakai tanda tangan debug yang berbeda, jadi tidak bisa ditimpa langsung. Update APK fork ini ke depannya memakai tanda tangan yang sama, jadi bisa langsung ditimpa.
+
+## Cara install browser terbaru (Chrome / Firefox) DI DALAM Winlator
+
+Browser Windows **tidak bisa** dibundel di dalam APK — browser di-install sendiri di dalam container Winlator, caranya:
+
+1. Di HP Android (di luar Winlator), download installer browser Windows:
+   - **Google Chrome**: buka https://www.google.com/chrome/ di browser HP, download `ChromeStandaloneSetup64.exe`
+   - **Mozilla Firefox**: buka https://www.mozilla.org/firefox/download/, download `Firefox Setup.exe`
+   - Simpan di folder **Download** HP.
+2. Buka Winlator MediaTek, lalu jalankan Container.
+3. Di dalam container, buka File Manager dan cari drive **D:** (folder Download HP), lalu klik 2x file installer tadi.
+4. Ikuti proses install seperti di Windows biasa.
+5. Setelah selesai, Chrome/Firefox bisa dibuka dari dalam container.
+
+Catatan: browser Windows di dalam Winlator berjalan lewat Wine + Box64, jadi lebih berat daripada browser Android biasa. Pakai seperlunya (misalnya situs yang butuh Chrome desktop). Untuk browsing biasa, tetap lebih ringan pakai Chrome/Firefox Android.
+
+## Catatan performa
+
+Performa dan suhu tergantung HP, aplikasi/game yang dijalankan, dan pengaturan container. Tidak ada jaminan "pasti tidak panas" — default di atas dibuat seringan mungkin supaya HP MediaTek tetap adem dan mulus untuk pemakaian wajar.
+
+## Struktur repo
+
+- Repo ini (induk) berisi submodul dan workflow build.
+- `app` -> [TassaTSA/winlator-app-mediatek](https://github.com/TassaTSA/winlator-app-mediatek): kode aplikasi Android + semua patch MediaTek.
+- `vortek`, `gladio`: source driver grafis (upstream).
+
+## Build sendiri
+
+Build berjalan otomatis lewat GitHub Actions (`.github/workflows/build-apk.yml`): Ubuntu + JDK 17 + Android SDK bawaan runner, `./gradlew assembleDebug` di dalam submodul `app`. Hasilnya berupa artifact `winlator-mediatek-apk`.
